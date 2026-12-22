@@ -1,0 +1,17 @@
+{
+  "name": "Smart Shelf Assist System - PTAR Shelf & Self-Checkout PWA",
+  "short_name": "Shelf Assist",
+  "description": "OPAC-guided physical library shelf discovery and mobile barcode self-checkout for Perpustakaan Sultan Badlishah, UiTM Kedah.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#1d1d1d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

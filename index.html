@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Shelf Assist System PWA - PTAR Physical Shelf & Self-Checkout</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div>
+          <div class="brand">Smart Shelf <span>Assist</span> <small style="font-weight:500;font-size:0.7rem;">v1.0</small></div>
+          <div class="subtitle">Perpustakaan Sultan Badlishah · UiTM Kedah (100% Physical Collection)</div>
+        </div>
+        <button id="staffToggleBtn" class="mode-btn">Staff Mode</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" id="patronTabs">
+      <button class="nav-tab active" data-tab="opac">1. OPAC</button>
+      <button class="nav-tab" data-tab="map">2. Floor Map</button>
+      <button class="nav-tab" data-tab="rack">3. 2D Rack</button>
+      <button class="nav-tab" data-tab="book">4. Checkout</button>
+    </nav>
+
+    <main>
+      <!-- PANEL 1: BUILT-IN PTAR OPAC -->
+      <section id="tab-opac" class="panel active">
+        <div class="card">
+          <h2>Built-In PTAR Physical OPAC</h2>
+          <input id="searchInput" class="search-box" type="text" placeholder="Search title, author, or call no. (e.g. QA76.73)..." />
+          <div class="chips" style="margin-top:9px;">
+            <button class="chip active" data-filter="all">All Physical Books</button>
+            <button class="chip" data-filter="available">Available Now</button>
+            <button class="chip" data-filter="L2">Level 2</button>
+            <button class="chip" data-filter="L1">Level 1</button>
+          </div>
+        </div>
+        <div id="opacResults"></div>
+      </section>
+
+      <!-- PANEL 2: FLOOR MAP & SCAN-TO-ANCHOR -->
+      <section id="tab-map" class="panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 id="mapTitle">Level 2 · Route to Bay QA76</h2>
+            <span class="badge badge-ok" id="walkEta">~22s (12m)</span>
+          </div>
+          <p class="small-note" id="mapSub">Tap any bay box below (or use Camera Scan) to simulate scanning a nearby acrylic QR clip and reset your <strong>"You Are Here"</strong> pin.</p>
+          <div class="map-grid" id="floorMapGrid"></div>
+          <div id="directionsBox" style="margin-top:10px;font-size:0.82rem;line-height:1.5;"></div>
+          <button id="openCamBayBtn" class="btn btn-teal">Scan Nearby Bay QR With Camera</button>
+          <video id="camPreviewBay" class="cam-preview" playsinline muted></video>
+          <button id="arrivedAtBayBtn" class="btn btn-primary">I Reached Target Bay -> Open 2D Rack Map</button>
+        </div>
+      </section>
+
+      <!-- PANEL 3: 2D VISUAL SHELF-RACK PINPOINT -->
+      <section id="tab-rack" class="panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 id="rackHeading">Bay QA76 · 2D Rack Pinpoint</h2>
+            <span class="badge badge-purple" id="rackRowBadge">Row 3 · Eye Level</span>
+          </div>
+          <p class="small-note" id="rackGuide">Spot the highlighted spine without squinting across all books.</p>
+          <div class="rack" id="rackVisual"></div>
+          <div class="card" style="margin-top:10px;background:#f9fbff;padding:10px;" id="neighborClues"></div>
+          <button id="scanBookBarcodeBtn" class="btn btn-teal">Scan Existing PTAR Book Barcode</button>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input id="manualBarcodeInput" class="input-inline" style="margin:0;flex:1;" type="text" placeholder="Faded barcode? Type ID (e.g. PTAR-884120)" />
+            <button id="manualBarcodeBtn" class="btn btn-outline" style="width:auto;margin:0;padding:8px 12px;">Verify</button>
+          </div>
+          <button id="missingSlotBtn" class="btn btn-danger">Slot Empty? Report Missing & Show Alternatives</button>
+        </div>
+        <div id="fallbackBox" class="card" style="display:none;"></div>
+      </section>
+
+      <!-- PANEL 4: BARCODE VERIFY & MOBILE SELF-CHECKOUT -->
+      <section id="tab-book" class="panel">
+        <div class="card" id="bookDetailCard"></div>
+        <div class="card" id="checkoutCard"></div>
+      </section>
+
+      <!-- PANEL 5: LIBRARIAN OPERATIONS MODE -->
+      <section id="tab-staff" class="panel">
+        <div class="card" id="staffAuthCard">
+          <h2>Librarian Operations Mode</h2>
+          <p class="small-note">Enter Staff PIN to unlock continuous camera barcode shelf audits, live browse heatmaps and misplaced-book alerts. (Demo PIN: <strong>1234</strong>)</p>
+          <input id="staffPinInput" class="input-inline" type="password" placeholder="Enter Staff PIN (1234)" value="1234" />
+          <button id="staffLoginBtn" class="btn btn-purple">Unlock Librarian Mode</button>
+        </div>
+
+        <div id="staffDashboard" style="display:none;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2>Rapid Camera Barcode Audit</h2>
+              <span class="badge badge-blue">ACTIVE: BAY QA76</span>
+            </div>
+            <p class="small-note">Simulate sweeping your phone camera across books in Row 3 (using existing PTAR barcodes - RM 0 book sticker cost).</p>
+            <div style="display:flex;gap:8px;">
+              <button id="simMatchBtn" class="btn btn-teal" style="margin-top:6px;">Scan Correct Book (QA76.73)</button>
+              <button id="simMismatchBtn" class="btn btn-danger" style="margin-top:6px;">Scan Misplaced Book (Z696)</button>
+            </div>
+            <div id="auditResultBox" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>Live Operations Summary</h3>
+            <div id="staffKpiGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>In-House Physical Browse Heatmap</h3>
+            <p class="small-note">Tracks anonymous shelf consultations without counter checkout (zero student IDs stored).</p>
+            <div id="heatmapContainer"></div>
+          </div>
+
+          <div class="card">
+            <h3>Live Misplaced & Missing Queue</h3>
+            <div id="alertsQueue"></div>
+            <button id="backToPatronBtn" class="btn btn-outline">Exit Staff Mode -> Back to Patron OPAC</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Smart Shelf Assist System Prototype (IML303 Group 4 · UiTM Cawangan Kedah) · Future NFC v2.0 Upgrade Ready
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
